@@ -1,0 +1,35 @@
+[
+ {
+  "shape": "garage cover and collector catalog",
+  "theme": "custom",
+  "axes": "light/display-condensed/warm",
+  "hero": "full-bleed fastback, title left",
+  "nav": "sticky centered",
+  "footer": "garage masthead",
+  "imagery": "original mockups and generated editorial photography",
+  "photos": [
+   "hero",
+   "universo"
+  ],
+  "entry": "editorial poster",
+  "fingerprint": "poster/catalog/statement/editorial plate/archive/inquiry",
+  "sections": [
+   "Colección inicial",
+   "Nuestra esencia",
+   "Universo Classicool",
+   "Archivo",
+   "A pedido",
+   "Preguntas frecuentes",
+   "Contacto"
+  ],
+  "signature": "fastback emerging from warm garage light",
+  "waived": [
+   "44c",
+   "59",
+   "77"
+  ],
+  "prompt": "Classicool Garage heritage apparel demo",
+  "date": "2026-12-10",
+  "mode": "build"
+ }
+]
