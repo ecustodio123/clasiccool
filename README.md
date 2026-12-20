@@ -26,3 +26,9 @@ Genera el sitio de producción con `npm run build`. Para revisar ese mismo resul
 - El catálogo sigue WEB TXTS.docx. Siete polos usan los mockups disponibles de DFINALES.pdf. El archivo de Auburn sigue en el proyecto, fuera del catálogo.
 - Para añadir la foto de un polo, define su propiedad `photo` y guarda en `public/images` tanto `nombre.webp` como `nombre-420.webp`. Si se omite la propiedad, se muestra `sin-foto.webp`.
 - Las imágenes 01 a 08 corresponden a diseños anteriores y las 09 a 15 a tazas. Los originales y las asociaciones provisionales están en `referencias/cliente-2026-12-19/productos`.
+
+## SEO y URLs de producción
+
+`npm run build` genera HTML estático para la portada y cada polo, además de `robots.txt` y `sitemap.xml`. Usa `npm run preview` para revisar este resultado. El servidor de desarrollo solo renderiza en el navegador.
+
+El dominio predeterminado es `https://clasiccool.pages.dev`. Para cambiarlo, configura `VITE_SITE_URL` en Cloudflare Pages con el origen HTTPS definitivo y vuelve a compilar. Mantén las rutas de los polos al cambiar de nombre o añade redirecciones permanentes. Las páginas sin foto usan la imagen del garaje al compartir el enlace.

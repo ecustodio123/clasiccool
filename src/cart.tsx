@@ -53,11 +53,14 @@ function readCart(): Line[] {
 }
 
 export function useCart() {
-  const [lines, setLines] = useState(readCart)
+  const [lines, setLines] = useState<Line[]>([])
+  const [ready, setReady] = useState(false)
+  useEffect(() => { setLines(readCart()); setReady(true) }, [])
   const [open, setOpen] = useState(false)
   useEffect(() => {
+    if (!ready) return
     try { localStorage.setItem(key, JSON.stringify(lines)) } catch { /* Solo en memoria */ }
-  }, [lines])
+  }, [lines, ready])
 
   const add: AddItem = item => {
     setLines(current => current.some(row => row.label === item.label)
@@ -94,7 +97,7 @@ export function Cart({ lines, open, setOpen, update }: ReturnType<typeof useCart
         </header>
         {count === 0 ? <div className="cart-empty">
           <p>Tu carrito está vacío.</p>
-          <a className="button button-primary" href="#coleccion" onClick={() => setOpen(false)}>Ver colecciones</a>
+          <a className="button button-primary" href="/#coleccion" onClick={() => setOpen(false)}>Ver colecciones</a>
         </div> : <>
           <ul>{lines.map(({ label, photo, quantity }) => <li key={label}>
             <img src={image(photo)} alt="" />

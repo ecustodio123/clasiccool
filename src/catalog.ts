@@ -65,3 +65,16 @@ export const questions = [
   ['¿Cómo consulto precios y disponibilidad?', 'Elige un diseño e indica tu talla y color en la consulta. Te confirmaremos el precio y la disponibilidad por WhatsApp.'],
   ['¿Puedo pedir un diseño de mi auto?', 'Sí. Cuéntanos la marca, el modelo y el año del vehículo. Puedes adjuntar una foto al abrir el chat de WhatsApp.'],
 ] as const
+
+// Rutas permanentes independientes del filtro activo.
+export function productPath(product: Product) {
+  const slug = product.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-')
+  return `/polos/${slug}/`
+}
+
+export function productDescription(product: Product) {
+  const finish = product.print ? `, estampado ${product.print}` : ''
+  const availability = product.status === 'Agotado' ? 'Agotado. Consulta la reposición.' : 'Consulta precio y stock por WhatsApp.'
+  return `Polo ${product.name} de Classicool Garage en color ${product.color.toLowerCase()}${finish}. Corte Regular Fit, tallas S a XL. ${availability}`
+}

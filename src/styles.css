@@ -151,7 +151,7 @@
 .product-info { display: flex; justify-content: space-between; align-items: center; gap: var(--space-xs); padding-block: var(--space-sm); border-bottom: 1px solid var(--color-rule); }
 .product-info strong { display: block; font: 600 clamp(1.3rem, 2vw, 1.75rem)/1.15 var(--font-display); }
 .product-info small { display: block; color: var(--color-muted); font-size: .88rem; margin-top: var(--space-2xs); }
-.product:hover { background: var(--color-accent); border-color: var(--color-accent); }
+.product-tile:hover .icon-button { background: var(--color-accent); border-color: var(--color-accent); }
 .catalog-note { margin-top: var(--space-lg); }
 
 .product-dialog { width: min(calc(100% - var(--space-xl)), 930px); max-height: calc(100dvh - var(--space-xl)); padding: 0; margin: auto; color: var(--color-ink); background: var(--color-paper); }
@@ -412,3 +412,20 @@ html:has(dialog[open]) { overflow: hidden; }
   .detail-copy dl div { padding-block: 5px; }
   .cart footer a { padding-inline: 8px; }
 }
+
+.product-header { background: var(--color-dark); color: white; border-top: 6px solid var(--color-accent); }
+.product-header .wrap, .product-header a, .permalink { display: flex; align-items: center; gap: 8px; }
+.product-header .wrap { justify-content: space-between; padding-block: 14px; }
+.product-page { max-width: 1180px; padding-bottom: var(--section-gap); }
+.product-page nav { padding-block: 24px; color: var(--color-muted); font-size: 1rem; }
+.product-page nav a, .permalink { text-decoration: underline; text-underline-offset: 3px; }
+.permalink { font-size: .95rem; margin-bottom: 12px; width: fit-content; }
+.product-page h1 { font-size: var(--text-section); margin-bottom: 16px; }
+.product-page .detail-copy { padding-block: 18px; }
+.product-page .detail-image img { max-height: 700px; }
+@media (max-width: 640px) {
+  .product-page .detail-image img { max-height: 40dvh; }
+  .product-page .detail-copy { padding-inline: 0; }
+}
+.hero-subtitle { display: block; font: 500 clamp(1rem, 1.6vw, 1.4rem)/1.35 var(--font-body); letter-spacing: 0; margin-top: 18px; }
+.hero .button { margin-top: 26px; }
