@@ -1,6 +1,6 @@
 # Classicool Garage
 
-Demo comercial estática en español para la primera edición de Classicool. El catálogo y las líneas editoriales se editan en `src/catalog.ts`. El formulario prepara un borrador local que se puede copiar o descargar.
+Catálogo de Classicool Garage en español. Los productos, diseños anteriores y souvenirs se editan en `src/catalog.ts`. Las consultas se pueden revisar, copiar, descargar o abrir en WhatsApp.
 
 ## Ejecutar localmente
 
@@ -22,8 +22,7 @@ Genera el sitio de producción con `npm run build`. Para revisar ese mismo resul
 
 ## Imágenes y contenido
 
-- `public/images/logo-*.webp` contiene las cuatro variantes originales de **CLSSCOOL 19Oct.pdf**. Se preservó el arte del logotipo y se excluyeron los fondos de página. La franja y los controles usan el amarillo muestreado de la versión a color.
-- Los ocho mockups provienen de **DFINALES.pdf**. Cada imagen conserva la composición de la prenda y su estampado. Se recortaron las anotaciones y cantidades de producción. Los cuellos e indicios de etiquetas originales se mantuvieron como parte de las referencias. Antes de publicar la tienda definitiva, reemplaza estos mockups por fotografías de las prendas Classicool, especialmente cuando se distingan etiquetas ajenas.
-- `hero-*.webp` se generó con ImageGen a partir de una escena editorial panorámica de un fastback negro en un garaje privado, con luz cálida de tarde y espacio para el titular.
-- `universo-*.webp` se generó con ImageGen a partir de una toma de detalle de un cupé clásico color crema, su guardabarros y rueda, con luz de tarde en un garaje de colección.
-- El brief recibido termina al inicio de las preferencias del hero. El copy restante, las líneas del catálogo y el flujo de consultas se definieron para la demo. Para publicar una versión comercial, confirma esas denominaciones y el canal de contacto de la marca.
+- La portada utiliza `garaje.webp` y el logo a color. La guía de tallas utiliza `medidas.webp` y los datos de `src/main.tsx`, con 52 cm de ancho en M.
+- El catálogo sigue WEB TXTS.docx. Siete polos usan los mockups disponibles de DFINALES.pdf. El archivo de Auburn sigue en el proyecto, fuera del catálogo.
+- Para añadir la foto de un polo, define su propiedad `photo` y guarda en `public/images` tanto `nombre.webp` como `nombre-420.webp`. Si se omite la propiedad, se muestra `sin-foto.webp`.
+- Las imágenes 01 a 08 corresponden a diseños anteriores y las 09 a 15 a tazas. Los originales y las asociaciones provisionales están en `referencias/cliente-2026-12-19/productos`.

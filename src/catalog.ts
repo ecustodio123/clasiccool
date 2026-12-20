@@ -1,23 +1,67 @@
-export const products = [
-  { id: '350-h', previewWidth: 420, previewHeight: 488, fullWidth: 980, name: '350 H', color: 'Negro', line: 'Íconos americanos', description: 'Un fastback con franjas doradas y una composición que recuerda los anuncios de la era del muscle car.' },
-  { id: 'charger', previewWidth: 420, previewHeight: 485, fullWidth: 980, name: 'Charger', color: 'Negro', line: 'Íconos americanos', description: 'El perfil inconfundible del Charger, enmarcado por los colores de la bandera estadounidense.' },
-  { id: 'camaro', previewWidth: 410, previewHeight: 490, fullWidth: 953, name: 'Camaro', color: 'Plomo escolar', line: 'Íconos americanos', description: 'El Camaro en trazo amarillo, con el aire de una ilustración de época sobre una base gris.' },
-  { id: 'oxido', previewWidth: 411, previewHeight: 490, fullWidth: 956, name: 'Óxido', color: 'Plomo escolar', line: 'Rutas y leyendas', description: 'Tipografía cobriza, una camioneta clásica y el carácter de la pátina ganada con los años.' },
-  { id: 'ruta-66', previewWidth: 419, previewHeight: 490, fullWidth: 974, name: 'Ruta 66', color: 'Blanco', line: 'Rutas y leyendas', description: 'La señal amarilla y una camioneta azul evocan los viajes por la carretera más emblemática de Estados Unidos.' },
-  { id: 'bugatti', previewWidth: 419, previewHeight: 490, fullWidth: 974, name: 'Bugatti', color: 'Blanco', line: 'Rutas y leyendas', description: 'Una ilustración en azul sobre blanco recupera las líneas y las ruedas al descubierto de los Bugatti de época.' },
-  { id: 'bullit', previewWidth: 416, previewHeight: 490, fullWidth: 967, name: 'Bullit', color: 'Verde', line: 'Íconos americanos', description: 'Un fastback de cine y un estampado tonal sobre verde oscuro. Un guiño discreto a la cultura del motor en la gran pantalla.' },
-  { id: 'auburn', previewWidth: 416, previewHeight: 490, fullWidth: 969, name: 'Auburn', color: 'Azul acero', line: 'Rutas y leyendas', description: 'Un automóvil Auburn en un emblema ovalado, con la composición de una insignia de club sobre azul acero.' },
+export const image = (file: string) => `${import.meta.env.BASE_URL}images/${file}.webp`
+
+const lines = ['American Classic', 'Muscle Cars', 'Pick Ups', 'De película', 'Europeos', 'JDM'] as const
+export const filters = ['Todos', ...lines] as const
+const [american, muscle, pickups, movie, european, jdm] = lines
+
+export type Product = {
+  name: string
+  lines: (typeof lines[number])[]
+  color: string
+  photo?: string
+  print?: string
+  fabric?: string
+  first?: boolean
+  status?: 'Consultar stock' | 'Agotado'
+}
+
+export const products: Product[] = [
+  { name: 'Mustang GT 350H 2', lines: [american], color: 'Negro', print: 'DTG', photo: '350-h' },
+  { name: 'Camaro RS/SS 1969', lines: [american], color: 'Plomo escolar', print: 'DTG', photo: 'camaro' },
+  { name: 'Charger R/T 1969', lines: [muscle], color: 'Negro', print: 'DTG', photo: 'charger' },
+  { name: 'Route 66 F-100', lines: [pickups], color: 'Blanco', photo: 'ruta-66' },
+  { name: 'Wild Rust Chevy Apache 1958', lines: [pickups], color: 'Plomo escolar', photo: 'oxido' },
+  { name: 'Mustang Bullitt', lines: [movie], color: 'Verde botella', print: 'DTG', photo: 'bullit' },
+  { name: 'Bugatti Atlantic', lines: [european], color: 'Blanco', print: 'DTG', photo: 'bugatti' },
+  { name: 'Audi Quattro Grupo B', lines: [european], color: 'Blanco', print: 'DTG' },
+  { name: 'Mustang GT 350H 1 WLDHND', lines: [american], color: 'Cenizo / Charcol', print: 'Serigrafía', fabric: '30/1 · 180 GSM', first: true, status: 'Consultar stock' },
+  { name: 'Cobra Shelby 427 WLDHND', lines: [american, european], color: 'Negro', print: 'Discharge', first: true, status: 'Consultar stock' },
+  { name: 'Bel Air 57', lines: [american], color: 'Plomo escolar' },
+  { name: 'Logo SuperBird', lines: [muscle], color: 'Negro', print: 'DTG' },
+  { name: 'Logo Super Bee', lines: [muscle], color: 'Negro', print: 'DTG' },
+  { name: 'Porsche 356 Speedster', lines: [european], color: 'Celeste acero', print: 'Serigrafía', first: true, status: 'Agotado' },
+  { name: 'Porsche Singer DLS', lines: [european], color: 'Blanco', print: 'DTG' },
+  { name: 'Auto Unión', lines: [european], color: 'Gris humo', print: 'DTF', first: true, status: 'Agotado' },
+  { name: 'Datsun 240Z WLDHND', lines: [jdm], color: 'Negro', print: 'Serigrafía', first: true, status: 'Consultar stock' },
+]
+
+export const archive = [
+  ['BigFoot 4x4x4', '01-bigfoot-4x4x4'],
+  ['Audi Quattro Grupo B', '02-audi-quattro-grupo-b'],
+  ['Charger R/T 1969', '03-charger-rt-1969-azul'],
+  ['Charger Mopar · Negro', '04-charger-mopar-negro'],
+  ['Charger Mopar · Rojo', '05-charger-mopar-rojo'],
+  ['VW Fusca multicolor', '06-vw-fusca-multicolor'],
+  ['VW Käfer 1953 Split Window', '07-vw-kafer-1953-split-window'],
+  ['VW Fusca Brasil 78', '08-vw-fusca-brasil-78'],
 ] as const
 
-export type Product = (typeof products)[number]
-export const filters = ['Todos', 'Íconos americanos', 'Rutas y leyendas'] as const
+export const souvenirs = [
+  ['Ferrari 250 GTO y Monza SP1', '09-ferrari-250-gto-monza-sp1', 'Tazas de acero · 11 oz'],
+  ['Porsche 356 Speedster y 911 Competition', '10-porsche-356-speedster-911-competition', 'Tazas de acero · 11 oz'],
+  ['Mustang Shelby GT 350H y GT 500', '11-mustang-shelby-gt350h-gt500', 'Tazas de acero · 11 oz'],
+  ['Dodge Charger R/T 1969', '12-dodge-charger-rt-1969-mopar', 'Taza de acero · 11 oz'],
+  ['Land Rover Defender Camel Trophy', '13-land-rover-defender-camel-trophy', 'Taza de acero · 11 oz'],
+  ['Porsche Singer', '14-porsche-singer', 'Tazas de cerámica · 11 oz'],
+  ['Ferrari SF90 Stradale', '15-ferrari-sf90-stradale', 'Taza de cerámica · 11 oz'],
+  ['Shop pavonado', 'sin-foto', ''],
+  ['Casacas de jean con logos bordados', 'sin-foto', ''],
+  ['Overall de drill', 'sin-foto', ''],
+] as const
 
 export const questions = [
-  ['¿Qué significa «Solo coleccionables»?', 'Cada diseño parte de una referencia a la cultura automovilística clásica. Classicool los agrupa en ediciones que se incorporan progresivamente al catálogo.'],
-  ['¿Cómo están estampados los polos?', 'La primera producción utiliza DTG, una técnica de impresión directa sobre la prenda.'],
-  ['¿Qué muestran las imágenes del catálogo?', 'Son mockups de producción. Sirven como referencia del diseño del estampado y del color de la prenda.'],
-  ['¿Cómo consulto tallas, precios o disponibilidad?', 'Abre la ficha del polo que te interesa y prepara tu consulta. Los precios y la disponibilidad se confirmarán cuando se habilite el canal comercial.'],
-  ['¿Puedo proponer un diseño a pedido?', 'Sí. Puedes preparar una consulta con el modelo del auto, el año y la historia o el detalle que quieres llevar a la prenda.'],
+  ['¿Cómo elijo mi talla?', 'Extiende un polo que te quede bien y compara sus medidas con la guía Regular Fit. Para Boxy Fit y Oversize, consúltanos por WhatsApp.'],
+  ['¿Cómo están estampados los polos?', 'Según el diseño usamos DTG, serigrafía, Discharge o DTF. Los diseños a pedido se imprimen directamente sobre la prenda con DTG.'],
+  ['¿Cómo consulto precios y disponibilidad?', 'Elige un diseño e indica tu talla y color en la consulta. Te confirmaremos el precio y la disponibilidad por WhatsApp.'],
+  ['¿Puedo pedir un diseño de mi auto?', 'Sí. Cuéntanos la marca, el modelo y el año del vehículo. Puedes adjuntar una foto al abrir el chat de WhatsApp.'],
 ] as const
-
-export const image = (file: string) => `${import.meta.env.BASE_URL}images/${file}.webp`

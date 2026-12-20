@@ -1,25 +1,27 @@
 import { StrictMode, useEffect, useRef, useState, type FormEvent } from 'react'
 import { createRoot } from 'react-dom/client'
-import { ArrowDown, ArrowRight, ArrowUpRight, CarFront, ChevronDown, Copy, Download, Flag, Menu, Shirt, X } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Copy, Download, Menu, X } from 'lucide-react'
 import '@fontsource-variable/oswald'
 import '@fontsource/barlow/latin-400.css'
 import '@fontsource/barlow/latin-500.css'
 import '@fontsource/barlow/latin-600.css'
 import '@fontsource/barlow/latin-700.css'
-import { filters, image, products, questions, type Product } from './catalog'
+import { archive, souvenirs, filters, image, products, questions, type Product } from './catalog'
+import { AddForm, Cart, useCart, type AddItem, type Item } from './cart'
 import './styles.css'
 
 const nav = [
   ['Inicio', 'inicio'],
-  ['Colección', 'coleccion'],
-  ['Nuestra esencia', 'esencia'],
-  ['Archivo', 'archivo'],
+  ['Esencia', 'esencia'],
+  ['Colecciones', 'coleccion'],
   ['A pedido', 'a-pedido'],
+  ['Souvenirs', 'souvenirs'],
+  ['Contacto', 'contacto'],
 ] as const
 
 function Logo({ reverse = false }: { reverse?: boolean }) {
   const name = reverse ? 'logo-reverse' : 'logo-color'
-  return <img className="brand-logo" src={image(`${name}-240`)} width="210" height="240" alt="Classicool Garage Collectibles" />
+  return <img className="brand-logo" src={image(`${name}-240`)} width="240" height="230" alt="Classicool Garage" />
 }
 
 function Header() {
@@ -35,7 +37,7 @@ function Header() {
 
   return <>
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
-    <div className="announcement" id="inicio" role="region" aria-label="Mensaje de marca">SOLO COLECCIONABLES <span aria-hidden="true">·</span> CULTURA AUTOMOVILÍSTICA CLÁSICA</div>
+    <div className="announcement" id="inicio" role="region" aria-label="Mensaje de marca">OUTFIT &amp; SOUVENIRS DE CULTURA AUTOMOTRIZ</div>
     <header className="site-header" onKeyDown={(event) => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false)
@@ -43,11 +45,10 @@ function Header() {
       }
     }}>
       <div className="wrap header-inner">
-        <a className="brand-link" href="#inicio" onClick={() => setMenuOpen(false)}><Logo reverse /></a>
+        <a className="brand-link" href="#inicio" onClick={() => setMenuOpen(false)}><Logo /></a>
         <nav className={`main-nav${menuOpen ? ' is-open' : ''}`} id="main-nav" aria-label="Navegación principal">
           {nav.map(([label, id]) => <a href={`#${id}`} key={id} aria-current={(active === id || (active === 'catalogo' && id === 'coleccion')) ? 'location' : undefined} onClick={() => setMenuOpen(false)}>{label}</a>)}
         </nav>
-        <a className="button button-outline header-cta" href="#catalogo" onClick={() => setMenuOpen(false)}><span>Explorar <span className="header-cta-extra">colección</span></span><ArrowUpRight size={17} aria-hidden="true" /></a>
         <button type="button" ref={toggle} className="icon-button menu-toggle" aria-label={menuOpen ? 'Cerrar menú' : 'Abrir menú'} aria-expanded={menuOpen} aria-controls="main-nav" onClick={() => setMenuOpen(!menuOpen)}>
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
         </button>
@@ -59,61 +60,52 @@ function Header() {
 function Hero() {
   return <>
     <section className="hero" aria-labelledby="hero-title">
-      <picture className="hero-media absolute inset-0">
-        <source media="(max-width: 640px)" srcSet={image('hero-750')} />
-        <img src={image('hero-1942')} srcSet={`${image('hero-1280')} 1280w, ${image('hero-1942')} 1942w`} sizes="100vw" fetchPriority="high" width="1942" height="809" alt="Fastback negro clásico en un garaje de colección iluminado por el sol de la tarde" />
-      </picture>
+      <div className="hero-media absolute inset-0">
+        <img src={image('garaje')} fetchPriority="high" alt="Auto clásico negro en un garaje con herramientas" />
+      </div>
       <div className="wrap hero-inner">
         <div className="hero-copy grid justify-items-start">
           <h1 id="hero-title">SOLO<br />COLECCIONABLES.</h1>
-          <p>La pasión por los autos clásicos, hecha para vestir.</p>
-          <a className="button button-primary" href="#catalogo">Explorar colección <ArrowRight size={20} aria-hidden="true" /></a>
+          <a className="button button-primary" href="#coleccion">Última colección <ArrowRight size={20} aria-hidden="true" /></a>
         </div>
         <p className="hero-caption">Classicool Garage <span aria-hidden="true" /> Lima, Perú</p>
       </div>
     </section>
-    <div className="values">
-      <ul className="wrap values-list">
-        <li><CarFront size={21} aria-hidden="true" /> Cultura automovilística</li>
-        <li><Shirt size={21} aria-hidden="true" /> Prendas de colección</li>
-        <li><Flag size={20} aria-hidden="true" /> Marca independiente peruana</li>
-      </ul>
-    </div>
   </>
 }
 
 function ProductImage({ product, full = false }: { product: Product; full?: boolean }) {
-  const label = `Mockup del polo ${product.name} en color ${product.color.toLowerCase()}`
+  const { photo, name, color } = product
   return <img
-    src={image(full ? product.id : `${product.id}-420`)}
-    srcSet={full ? undefined : `${image(`${product.id}-420`)} ${product.previewWidth}w, ${image(product.id)} ${product.fullWidth}w`}
-    sizes={full ? undefined : '(max-width: 730px) 50vw, 25vw'}
-    width={product.previewWidth} height={product.previewHeight} alt={label} loading={full ? 'eager' : 'lazy'} decoding="async"
+    className={photo ? undefined : 'missing'}
+    src={image(photo ? photo + (full ? '' : '-420') : 'sin-foto')}
+    alt={photo ? `Polo ${name} en color ${color}` : 'Imagen no disponible'}
+    loading={full ? 'eager' : 'lazy'}
   />
 }
 
 function Collection({ onSelect }: { onSelect: (product: Product) => void }) {
   const [filter, setFilter] = useState<(typeof filters)[number]>('Todos')
-  const shown = products.filter((product) => filter === 'Todos' || product.line === filter)
+  const shown = products.filter((product) => filter === 'Todos' || product.lines.includes(filter))
   return <section className="collection wrap section-pad" id="coleccion" aria-labelledby="collection-title">
     <div className="section-head">
       <div>
-        <h2 id="collection-title">La colección inicial</h2>
+        <h2 id="collection-title">Colecciones</h2>
       </div>
-      <p>Ocho diseños inspirados en autos, carreteras y leyendas que hicieron historia.</p>
+      <a className="size-link" href="#tallas">Confirma tu talla <ArrowDown size={18} /></a>
     </div>
     <div id="catalogo" className="catalog" aria-label="Catálogo de diseños">
       <div className="catalog-tools">
         <div className="filters" role="group" aria-label="Filtrar por línea">
           {filters.map((item) => <button type="button" key={item} className="filter" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
         </div>
-        <p role="status">{shown.length} diseños</p>
+        <p role="status">{shown.length} {shown.length === 1 ? 'diseño' : 'diseños'}</p>
       </div>
       <ul className="product-grid">
-        {shown.map((product) => <li key={product.id} className="product-tile">
+        {shown.map((product) => <li key={product.name} className="product-tile">
           <div className="product-media"><ProductImage product={product} /></div>
           <div className="product-info">
-            <div><strong>{product.name}</strong><small>{product.color}</small></div>
+            <div><strong>{product.name}</strong><small>{product.color}</small>{product.status && <b className="stock">{product.status}</b>}</div>
             <button type="button" className="product icon-button" onClick={() => onSelect(product)} aria-label={`Ver ficha de ${product.name}`}><ArrowUpRight size={20} aria-hidden="true" /></button>
           </div>
         </li>)}
@@ -123,7 +115,7 @@ function Collection({ onSelect }: { onSelect: (product: Product) => void }) {
   </section>
 }
 
-function ProductDetail({ product, onClose, onInquiry }: { product: Product; onClose: () => void; onInquiry: () => void }) {
+function ProductDetail({ product, onClose, onInquiry, add }: { product: Item; add: AddItem; onClose: () => void; onInquiry: () => void }) {
   const dialog = useRef<HTMLDialogElement>(null)
   const closeButton = useRef<HTMLButtonElement>(null)
 
@@ -137,63 +129,104 @@ function ProductDetail({ product, onClose, onInquiry }: { product: Product; onCl
   }}>
     <article className="detail">
       <button type="button" ref={closeButton} className="icon-button detail-close" aria-label="Cerrar ficha" onClick={() => dialog.current?.close()}><X aria-hidden="true" /></button>
-      <div className="detail-image"><ProductImage product={product} full /></div>
+      <div className="detail-image">{'lines' in product ? <ProductImage product={product} full /> :
+        <img className={product.photo === 'sin-foto' ? 'missing' : ''} src={image(product.photo)} alt={product.name} />}</div>
       <div className="detail-copy">
-        <p className="edition-label">{product.line}</p>
+        <p className="edition-label">{'lines' in product ? product.lines.join(' / ') : product.kind || 'Souvenirs y otros'}</p>
         <h2 id="product-title">{product.name}</h2>
-        <p>{product.description}</p>
+        {'lines' in product && <>
+        {product.first && <p>Colección 1</p>}
         <dl>
           <div><dt>Color</dt><dd>{product.color}</dd></div>
-          <div><dt>Estampado</dt><dd>DTG</dd></div>
-          <div><dt>Colección</dt><dd>Primera edición</dd></div>
+          <div><dt>Corte</dt><dd>Regular Fit</dd></div>
+          <div><dt>Tejido</dt><dd>{product.fabric ?? '20/1 · 200 GSM'}</dd></div>
+          {product.print && <div><dt>Estampado</dt><dd>{product.print}</dd></div>}
+          <div><dt>Tallas</dt><dd>S / M / L / XL</dd></div>
+          {product.status && <div><dt>Disponibilidad</dt><dd>{product.status}</dd></div>}
         </dl>
-        <a className="button button-primary" href="#contacto" onClick={onInquiry}>Consultar por este diseño <ArrowRight size={19} aria-hidden="true" /></a>
-        <small>Imagen de referencia de producción.</small>
+        <a className="size-link" href="#tallas" onClick={onClose}>Confirma tu talla <ArrowDown size={16} /></a>
+        </>}
+        {(!('status' in product) || product.status !== 'Agotado') && <AddForm item={product} add={add} />}
+        <a className="inquiry" href="#contacto" onClick={onInquiry}>{'status' in product && product.status === 'Agotado' ? 'Consultar reposición' : 'Consultar por este diseño'} <ArrowRight size={19} aria-hidden="true" /></a>
       </div>
     </article>
   </dialog>
 }
 
-function Editorial({ onCustom }: { onCustom: () => void }) {
+function Essence() {
+  return <section id="esencia" className="philosophy section-pad">
+    <div className="wrap philosophy-inner">
+      <div>
+        <h2>La esencia</h2>
+        <p>En Classicool rendimos tributo a los vehículos más representativos y a las ediciones limitadas del pasado. Los llevamos a prendas y souvenirs para los verdaderos aficionados.</p>
+        <p>Al principio los hicimos para nosotros. Luego, amigos, restauradores y aficionados empezaron a pedírnoslos. Ese fue el inicio.</p>
+      </div>
+      <div className="spread">
+        <img src={image('350-h')} alt="Polo Mustang GT 350H" loading="lazy" />
+        <img src={image(souvenirs[2][1])} alt="Tazas de acero Mustang Shelby" loading="lazy" />
+        <img src={image(souvenirs[5][1])} alt="Tazas de cerámica Porsche" loading="lazy" />
+      </div>
+    </div>
+  </section>
+}
+
+const sizes = [
+  ['S', 50, 69, '22,5', 16],
+  ['M', 52, 71, 24, 17],
+  ['L', 54, 74, 25, 18],
+  ['XL', 57, 77, 26, 18],
+]
+
+function Sizes() {
+  return <section id="tallas" className="sizes">
+    <div className="wrap section-pad">
+      <img src={image('medidas')} loading="lazy" alt="Mide el ancho en la base, el largo desde el cuello hasta el borde inferior, el hombro desde el cuello hasta la costura y la manga desde esa costura hasta el borde." />
+      <div>
+        <h2>Confirma tu talla</h2>
+        <p>Compara un polo extendido sobre una superficie plana con las medidas de YOUR BRAND.</p>
+        <table>
+          <caption>Regular Fit · Medidas en centímetros</caption>
+          <thead><tr>{['Talla', 'Ancho', 'Largo', 'Manga', 'Hombro'].map(label => <th key={label} scope="col">{label}</th>)}</tr></thead>
+          <tbody>{sizes.map(([size, ...values]) => <tr key={size}>
+            <th scope="row">{size}</th>{values.map((value, index) => <td key={index}>{value}</td>)}
+          </tr>)}</tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+}
+
+const extras = [...archive.map(([name]) => 'el diseño a pedido ' + name),
+  ...souvenirs.map(([name, , kind]) => kind ? kind + ' · ' + name : name)]
+
+function Editorial({ onTopic, onSelect }: { onSelect: (item: Item) => void; onTopic: (topic: string) => void }) {
   return <>
-    <section id="esencia" className="philosophy section-pad" aria-labelledby="philosophy-title">
-      <div className="wrap philosophy-inner">
-        <h2 id="philosophy-title">Lo que vale la pena<br />conservar.</h2>
-        <div>
-          <p>Hay autos que uno reconoce por el sonido. Otros, por una línea del capó que lleva años en la memoria.</p>
-          <p>En Classicool convertimos esos recuerdos en prendas de colección.</p>
+    <section className="custom section-pad" id="a-pedido">
+      <div className="wrap">
+        <h2>A pedido</h2>
+        <div className="steps">
+          <div><h3>El diseño</h3><p>Elige uno de nuestros diseños digitales disponibles o pídenos una ilustración del vehículo que quieras.</p></div>
+          <div><h3>El polo</h3><p>Regular Fit, Boxy Fit u Oversize de <a href="https://yourbrand.pe">YOUR BRAND</a>. Tallas S, M, L y XL según disponibilidad de color y corte.</p></div>
+          <div><h3>El estampado</h3><p>STAMPA2PERU imprime el diseño directamente sobre la prenda con la técnica digital DTG.</p></div>
+        </div>
+        <a className="button button-primary" href="#contacto" onClick={() => onTopic('un diseño a pedido')}>Pedir un diseño <ArrowRight size={18} /></a>
+        <h3 id="archivo">Diseños de colecciones anteriores</h3>
+        <div className="product-grid">
+          {archive.map(([name, photo], index) => <button key={photo} onClick={() => onSelect({name, photo, kind: 'Polo a pedido', custom: true, topic: extras[index]})}>
+            <img loading="lazy" src={image(photo)} alt="" />
+            <span>{name}<ArrowUpRight size={18} /></span>
+          </button>)}
         </div>
       </div>
     </section>
-    <section className="universe" id="universo" aria-labelledby="universe-title">
-      <div className="wrap universe-inner">
-        <figure>
-          <img src={image('universo-1200')} srcSet={`${image('universo-640')} 640w, ${image('universo-1200')} 1200w`} sizes="(max-width: 820px) 100vw, 58vw" width="1200" height="800" alt="Guardabarros color crema y rueda clásica, en un garaje iluminado por la tarde" loading="lazy" decoding="async" />
-        </figure>
-        <div className="universe-copy">
-          <h2 id="universe-title">Universo Classicool</h2>
-          <p>Garajes de colección, carreteras abiertas y la paciencia de devolverle vida a un clásico. Ese es el mundo que inspira cada estampado.</p>
-        </div>
-      </div>
-    </section>
-    <section className="archive section-pad wrap" id="archivo" aria-labelledby="archive-title">
-      <div className="section-head">
-        <h2 id="archive-title">Archivo de colecciones</h2>
-        <p>Un lugar para volver a los diseños de cada edición.</p>
-      </div>
-      <a className="archive-item" href="#catalogo">
-        <span className="archive-number" aria-hidden="true">01</span>
-        <span><strong>Colección inicial</strong><small>Primera edición</small></span>
-        <span className="archive-link">Ver diseños <ArrowUpRight aria-hidden="true" /></span>
-      </a>
-    </section>
-    <section className="custom" id="a-pedido" aria-labelledby="custom-title">
-      <div className="wrap custom-inner">
-        <div>
-          <h2 id="custom-title">Tu clásico, en una prenda</h2>
-          <p>Ese modelo que restauraste, el que hubo en casa o el que sigues buscando. Cuéntanos su historia para explorar un diseño a pedido.</p>
-        </div>
-        <a className="button button-primary" href="#contacto" onClick={onCustom}>Consultar diseño a pedido <ArrowRight size={20} aria-hidden="true" /></a>
+    <section id="souvenirs" className="wrap section-pad">
+      <h2>Souvenirs y otros</h2>
+      <div className="product-grid">
+        {souvenirs.map(([name, photo, kind], index) => <button key={name} onClick={() => onSelect({name, photo, kind, topic: extras[archive.length + index]})}>
+          <div className="souvenir-photo"><img className={kind ? '' : 'missing'} loading="lazy" src={image(photo)} alt={kind ? '' : 'Imagen no disponible'} /></div>
+          <small>{kind}</small>
+          <span>{name}<ArrowUpRight size={18} /></span>
+        </button>)}
       </div>
     </section>
     <section className="faq wrap section-pad" id="preguntas" aria-labelledby="faq-title">
@@ -248,8 +281,8 @@ function Contact({ topic, onTopic }: { topic: string; onTopic: (topic: string) =
   return <section className="contact section-pad" id="contacto" aria-labelledby="contact-title">
     <div className="wrap contact-inner">
       <div>
-        <h2 id="contact-title">Contacto</h2>
-        <p>Prepara y guarda tu consulta. Podrás compartirla cuando se habilite el canal de contacto.</p>
+        <h2 id="contact-title">Contáctanos</h2>
+        <p>Prepara tu consulta y revisa el mensaje antes de enviarlo por WhatsApp.</p><p><a className="phone" href="https://wa.me/51998269837">+51 998 269 837</a></p>
       </div>
       <div>
         <form className="contact-form" onSubmit={prepare}>
@@ -257,8 +290,11 @@ function Contact({ topic, onTopic }: { topic: string; onTopic: (topic: string) =
           <select id="topic" value={topic} onChange={(event) => { onTopic(event.target.value); setPrepared(null) }}>
             <option value="general">Consulta general</option>
             <option value="un diseño a pedido">Diseño a pedido</option>
-            <optgroup label="Primera edición">
-              {products.map((product) => <option value={`el diseño ${product.name}`} key={product.id}>{product.name}</option>)}
+            <optgroup label="Polos">
+              {products.map((product) => <option value={`el diseño ${product.name}`} key={product.name}>{product.name}</option>)}
+            </optgroup>
+            <optgroup label="A pedido y souvenirs">
+              {extras.map(value => <option key={value}>{value}</option>)}
             </optgroup>
           </select>
           <label htmlFor="details">Detalles de tu consulta <span>(opcional)</span></label>
@@ -269,6 +305,7 @@ function Contact({ topic, onTopic }: { topic: string; onTopic: (topic: string) =
           <label htmlFor="draft">Texto de tu consulta</label>
           <textarea id="draft" ref={draftField} value={draft} readOnly rows={5} />
           <div className="draft-actions">
+            <a className="button button-primary" href={`https://wa.me/51998269837?text=${encodeURIComponent(draft)}`} target="_blank" rel="noopener noreferrer">Abrir WhatsApp <ArrowUpRight size={17} /></a>
             <button className="button button-outline" type="button" onClick={copyDraft}><Copy size={17} aria-hidden="true" /> Copiar</button>
             <button className="button button-outline" type="button" onClick={downloadDraft}><Download size={17} aria-hidden="true" /> Descargar</button>
           </div>
@@ -289,25 +326,29 @@ function Footer() {
         <a href="#contacto">Contacto</a>
         <a className="back-top" href="#inicio">Volver al inicio <ArrowDown size={17} aria-hidden="true" /></a>
       </div>
-      <div className="footer-base"><span>Classicool Garage / Lima, Perú</span><span>Imágenes editoriales generadas para la demo</span></div>
+      <div className="footer-base"><span>Classicool Garage / Lima, Perú</span><span>Solo coleccionables</span></div>
     </div>
   </footer>
 }
 
 function App() {
-  const [product, setProduct] = useState<Product | null>(null)
+  const [product, setProduct] = useState<Item | null>(null)
+  const cart = useCart()
   const [topic, setTopic] = useState('general')
   return <>
     <Header />
     <main id="contenido">
       <Hero />
+      <Essence />
       <Collection onSelect={setProduct} />
-      <Editorial onCustom={() => setTopic('un diseño a pedido')} />
+      <Sizes />
+      <Editorial onSelect={setProduct} onTopic={setTopic} />
       <Contact topic={topic} onTopic={setTopic} />
     </main>
     <Footer />
-    {product && <ProductDetail product={product} onClose={() => setProduct(null)} onInquiry={() => {
-      setTopic(`el diseño ${product.name}`)
+    <Cart {...cart} />
+    {product && <ProductDetail product={product} add={item => { setProduct(null); cart.add(item) }} onClose={() => setProduct(null)} onInquiry={() => {
+      setTopic("topic" in product ? product.topic : `el diseño ${product.name}`)
       setProduct(null)
     }} />}
   </>
