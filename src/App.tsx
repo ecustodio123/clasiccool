@@ -1,10 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, ChevronDown, Copy, Download, Menu, X } from 'lucide-react'
-import '@fontsource-variable/oswald'
-import '@fontsource/barlow/latin-400.css'
-import '@fontsource/barlow/latin-500.css'
-import '@fontsource/barlow/latin-600.css'
-import '@fontsource/barlow/latin-700.css'
 import { archive, souvenirs, filters, image, products, productPath, productDescription, questions, type Product } from './catalog'
 import { AddForm, Cart, useCart, type AddItem, type Item } from './cart'
 import './styles.css'
@@ -14,30 +9,37 @@ const nav = [
   ['Esencia', 'esencia'],
   ['Colecciones', 'coleccion'],
   ['A pedido', 'a-pedido'],
-  ['Souvenirs', 'souvenirs'],
   ['Contacto', 'contacto'],
 ] as const
 
-function Logo({ reverse = false }: { reverse?: boolean }) {
-  const name = reverse ? 'logo-reverse' : 'logo-color'
-  return <img className="brand-logo" loading={reverse ? "lazy" : "eager"} src={image(`${name}-240`)} width="240" height="230" alt="Classicool Garage" />
+function Logo() {
+  return <img className="brand-logo" src={image('classicool')} width="720" height="683" alt="Classicool Garage" />
 }
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [active, setActive] = useState('inicio')
+  const [compact, setCompact] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null)
 
   useEffect(() => {
     const sync = () => setActive(window.location.hash.slice(1) || 'inicio')
+    const observer = new IntersectionObserver(([entry]) => setCompact(entry.isIntersecting))
+    observer.observe(document.getElementById('coleccion')!)
     sync()
     window.addEventListener('hashchange', sync)
-    return () => window.removeEventListener('hashchange', sync)
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('hashchange', sync)
+    }
   }, [])
 
   return <>
     <a className="skip-link" href="#contenido">Saltar al contenido</a>
-    <div className="announcement" id="inicio" role="region" aria-label="Mensaje de marca">OUTFIT &amp; SOUVENIRS DE CULTURA AUTOMOTRIZ</div>
+    <div id="inicio" />
+    <div className="announcement" role="region" aria-label="Mensaje de marca">OUTFIT &amp; SOUVENIRS DE CULTURA AUTOMOTRIZ
+      {compact && <a href="#inicio" className="compact-logo"><Logo /></a>}
+    </div>
     <header className="site-header" onKeyDown={(event) => {
       if (event.key === 'Escape' && menuOpen) {
         setMenuOpen(false)
@@ -59,13 +61,16 @@ function Header() {
 
 function Hero() {
   return <>
-    <section className="hero" aria-labelledby="hero-title">
+    <section id="portada" className="hero" aria-labelledby="hero-title">
       <div className="hero-media absolute inset-0">
-        <img src={image('garaje')} width="1171" height="1171" fetchPriority="high" alt="Auto clásico negro en un garaje con herramientas" />
+        <div className="garage-scene">
+          <img src={image('garaje')} width="1171" height="1171" fetchPriority="high" alt="Auto clásico negro en un garaje con un letrero luminoso de Esso" />
+          <img className="esso" src={image('esso')} alt="" />
+        </div>
       </div>
       <div className="wrap hero-inner">
         <div className="hero-copy grid justify-items-start">
-          <h1 id="hero-title">SOLO<br /> COLECCIONABLES.<span className="hero-subtitle">Polos y souvenirs de autos clásicos en Lima, Perú</span></h1>
+          <h1 id="hero-title">SOLO<br /> COLECCIONABLES.</h1>
           <a className="button button-primary" href="#coleccion">Última colección <ArrowRight size={20} aria-hidden="true" /></a>
         </div>
         <p className="hero-caption">Classicool Garage <span aria-hidden="true" /> Lima, Perú</p>
@@ -90,7 +95,7 @@ function Collection({ onSelect }: { onSelect: (product: Product) => void }) {
   return <section className="collection wrap section-pad" id="coleccion" aria-labelledby="collection-title">
     <div className="section-head">
       <div>
-        <h2 id="collection-title">Colecciones de polos</h2>
+        <h2 id="collection-title">Colecciones.</h2>
       </div>
       <a className="size-link" href="#tallas">Confirma tu talla <ArrowDown size={18} /></a>
     </div>
@@ -99,7 +104,7 @@ function Collection({ onSelect }: { onSelect: (product: Product) => void }) {
         <div className="filters" role="group" aria-label="Filtrar por línea">
           {filters.map((item) => <button type="button" key={item} className="filter" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>)}
         </div>
-        <p role="status">{shown.length} {shown.length === 1 ? 'diseño' : 'diseños'}</p>
+        <p className="sr-only" role="status">{shown.length} {shown.length === 1 ? 'diseño' : 'diseños'}</p>
       </div>
       <ul className="product-grid">
         {shown.map((product) => <li key={product.name} className="product-tile">
@@ -111,7 +116,6 @@ function Collection({ onSelect }: { onSelect: (product: Product) => void }) {
               onSelect(product)
             }} aria-label={`Ver ficha de ${product.name}`}>{product.name}</a></strong>
               <small>{product.color}</small>{product.status && <b className="stock">{product.status}</b>}</div>
-            <span className="icon-button"><ArrowUpRight size={20} aria-hidden="true" /></span>
           </div>
         </li>)}
       </ul>
@@ -165,19 +169,15 @@ function ProductDetail({ product, onClose, onInquiry, add, standalone = false }:
 }
 
 function Essence() {
-  return <section id="esencia" className="philosophy section-pad">
+  return <section id="esencia" className="philosophy">
     <div className="wrap philosophy-inner">
-      <div>
-        <h2>La esencia</h2>
-        <p>En Classicool Garage, en Lima, Perú, rendimos tributo a los vehículos más representativos y a las ediciones limitadas del pasado. Los llevamos a polos, tazas y souvenirs para los verdaderos aficionados.</p>
-        <p>Al principio los hicimos para nosotros. Luego, amigos, restauradores y aficionados empezaron a pedírnoslos. Ese fue el inicio.</p>
-      </div>
-      <div className="spread">
-        <img src={image('350-h')} alt="Polo Mustang GT 350H" loading="lazy" />
-        <img src={image(souvenirs[2][1])} alt="Tazas de acero Mustang Shelby" loading="lazy" />
-        <img src={image(souvenirs[5][1])} alt="Tazas de cerámica Porsche" loading="lazy" />
-      </div>
+      <h2>La esencia.</h2>
+      <blockquote>
+        <p>En Classicool rendimos tributo a los vehículos más icónicos y a las ediciones limitadas del pasado.</p>
+        <p>Al principio los hicimos para nosotros. Luego, amigos, restauradores y aficionados nos los fueron pidiendo. Ese fue el inicio.</p>
+      </blockquote>
     </div>
+    <img className="spread" src={image('esencia')} alt="Aficionados, polos y tazas de Classicool" loading="lazy" />
   </section>
 }
 
@@ -214,14 +214,15 @@ function Editorial({ onTopic, onSelect }: { onSelect: (item: Item) => void; onTo
   return <>
     <section className="custom section-pad" id="a-pedido">
       <div className="wrap">
-        <h2>Polos a pedido</h2>
+        <h2>A pedido</h2>
         <div className="steps">
           <div><h3>El diseño</h3><p>Elige uno de nuestros diseños digitales disponibles o pídenos una ilustración del vehículo que quieras.</p></div>
-          <div><h3>El polo</h3><p>Regular Fit, Boxy Fit u Oversize de <a href="https://yourbrand.pe">YOUR BRAND</a>. Tallas S, M, L y XL según disponibilidad de color y corte.</p></div>
+          <div><h3>El polo</h3><p>Corte<br />Regular Fit<br />Boxy Fit<br />Oversize</p>
+            <p>Confeccionado por <a href="https://yourbrand.pe">YOUR BRAND</a><br />Tallas S / M / L / XL<br />Según stock y colores.</p></div>
           <div><h3>El estampado</h3><p>STAMPA2PERU imprime el diseño directamente sobre la prenda con la técnica digital DTG.</p></div>
         </div>
         <a className="button button-primary" href="#contacto" onClick={() => onTopic('un diseño a pedido')}>Pedir un diseño <ArrowRight size={18} /></a>
-        <h3 id="archivo">Diseños de colecciones anteriores</h3>
+        <h3 id="archivo">Diseños de estampados en colecciones anteriores</h3>
         <div className="product-grid">
           {archive.map(([name, photo], index) => <button key={photo} onClick={() => onSelect({name, photo, kind: 'Polo a pedido', custom: true, topic: extras[index]})}>
             <img loading="lazy" src={image(photo)} alt={`Diseño de ${name} para polo a pedido`} />
@@ -234,7 +235,7 @@ function Editorial({ onTopic, onSelect }: { onSelect: (item: Item) => void; onTo
       <h2>Tazas y souvenirs</h2>
       <div className="product-grid">
         {souvenirs.map(([name, photo, kind], index) => <button key={name} onClick={() => onSelect({name, photo, kind, topic: extras[archive.length + index]})}>
-          <div className="souvenir-photo"><img className={kind ? '' : 'missing'} loading="lazy" src={image(photo)} alt={kind ? `${kind} con diseño de ${name}` : 'Imagen no disponible'} /></div>
+          <div className="souvenir-photo"><img className={kind === 'Shop pavonado' ? 'portrait' : kind ? '' : 'missing'} loading="lazy" src={image(photo)} alt={kind ? `${kind} con diseño de ${name}` : 'Imagen no disponible'} /></div>
           <small>{kind}</small>
           <span>{name}<ArrowUpRight size={18} /></span>
         </button>)}
@@ -293,7 +294,8 @@ function Contact({ topic, onTopic }: { topic: string; onTopic: (topic: string) =
     <div className="wrap contact-inner">
       <div>
         <h2 id="contact-title">Contáctanos</h2>
-        <p>Prepara tu consulta y revisa el mensaje antes de enviarlo por WhatsApp.</p><p><a className="phone" href="https://wa.me/51998269837">+51 998 269 837</a></p>
+        <p><a className="phone" href="https://wa.me/51998269837">+51 998 269 837</a></p>
+        <a className="brand-link" href="#inicio"><Logo /></a>
       </div>
       <div>
         <form className="contact-form" onSubmit={prepare}>
@@ -320,7 +322,7 @@ function Contact({ topic, onTopic }: { topic: string; onTopic: (topic: string) =
             <button className="button button-outline" type="button" onClick={copyDraft}><Copy size={17} aria-hidden="true" /> Copiar</button>
             <button className="button button-outline" type="button" onClick={downloadDraft}><Download size={17} aria-hidden="true" /> Descargar</button>
           </div>
-          <p role="status">{copyStatus}</p>
+          <p className="sr-only" role="status">{copyStatus}</p>
         </div>}
       </div>
     </div>
@@ -331,8 +333,7 @@ function Footer() {
   return <footer className="footer">
     <div className="wrap">
       <div className="footer-main">
-        <a className="brand-link" href="#inicio"><Logo reverse /></a>
-        <p>Automotive Heritage<br /><strong>Wear Your Passion</strong></p>
+        <a href="/#souvenirs">Souvenirs</a>
         <a href="/#preguntas">Preguntas frecuentes</a>
         <a href="#contacto">Contacto</a>
         <a className="back-top" href="#inicio">Volver al inicio <ArrowDown size={17} aria-hidden="true" /></a>

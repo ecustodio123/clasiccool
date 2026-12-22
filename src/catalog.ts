@@ -1,6 +1,6 @@
 export const image = (file: string) => `${import.meta.env.BASE_URL}images/${file}.webp`
 
-const lines = ['American Classic', 'Muscle Cars', 'Pick Ups', 'De película', 'Europeos', 'JDM'] as const
+const lines = ['American Classic', 'Muscle Car', 'Pick ups', 'De Película', 'Europeos', 'JDM'] as const
 export const filters = ['Todos', ...lines] as const
 const [american, muscle, pickups, movie, european, jdm] = lines
 
@@ -8,6 +8,7 @@ export type Product = {
   name: string
   lines: (typeof lines[number])[]
   color: string
+  slug?: string
   photo?: string
   print?: string
   fabric?: string
@@ -16,6 +17,10 @@ export type Product = {
 }
 
 export const products: Product[] = [
+  { name: 'Shelby Cobra 427', slug: 'cobra-shelby-427-wldhnd', photo: 'cobra', lines: [american, european], color: 'Negro', print: 'Discharge', first: true, status: 'Consultar stock' },
+  { name: 'Plymouth Super Bird', photo: 'superbird', lines: [muscle], color: 'Amarillo' },
+  { name: 'Datsun 240 Z Fairlady', slug: 'datsun-240z-wldhnd', photo: 'datsun', lines: [jdm], color: 'Negro', print: 'Serigrafía', first: true, status: 'Consultar stock' },
+  { name: 'Mustang GT 350H', slug: 'mustang-gt-350h-1-wldhnd', photo: 'mustang-350h', lines: [american], color: 'Charcol / Ceniza', print: 'Serigrafía', fabric: '30/1 · 180 GSM', first: true, status: 'Consultar stock' },
   { name: 'Mustang GT 350H 2', lines: [american], color: 'Negro', print: 'DTG', photo: '350-h' },
   { name: 'Camaro RS/SS 1969', lines: [american], color: 'Plomo escolar', print: 'DTG', photo: 'camaro' },
   { name: 'Charger R/T 1969', lines: [muscle], color: 'Negro', print: 'DTG', photo: 'charger' },
@@ -24,15 +29,12 @@ export const products: Product[] = [
   { name: 'Mustang Bullitt', lines: [movie], color: 'Verde botella', print: 'DTG', photo: 'bullit' },
   { name: 'Bugatti Atlantic', lines: [european], color: 'Blanco', print: 'DTG', photo: 'bugatti' },
   { name: 'Audi Quattro Grupo B', lines: [european], color: 'Blanco', print: 'DTG' },
-  { name: 'Mustang GT 350H 1 WLDHND', lines: [american], color: 'Cenizo / Charcol', print: 'Serigrafía', fabric: '30/1 · 180 GSM', first: true, status: 'Consultar stock' },
-  { name: 'Cobra Shelby 427 WLDHND', lines: [american, european], color: 'Negro', print: 'Discharge', first: true, status: 'Consultar stock' },
   { name: 'Bel Air 57', lines: [american], color: 'Plomo escolar' },
   { name: 'Logo SuperBird', lines: [muscle], color: 'Negro', print: 'DTG' },
   { name: 'Logo Super Bee', lines: [muscle], color: 'Negro', print: 'DTG' },
   { name: 'Porsche 356 Speedster', lines: [european], color: 'Celeste acero', print: 'Serigrafía', first: true, status: 'Agotado' },
   { name: 'Porsche Singer DLS', lines: [european], color: 'Blanco', print: 'DTG' },
   { name: 'Auto Unión', lines: [european], color: 'Gris humo', print: 'DTF', first: true, status: 'Agotado' },
-  { name: 'Datsun 240Z WLDHND', lines: [jdm], color: 'Negro', print: 'Serigrafía', first: true, status: 'Consultar stock' },
 ]
 
 export const archive = [
@@ -54,21 +56,21 @@ export const souvenirs = [
   ['Land Rover Defender Camel Trophy', '13-land-rover-defender-camel-trophy', 'Taza de acero · 11 oz'],
   ['Porsche Singer', '14-porsche-singer', 'Tazas de cerámica · 11 oz'],
   ['Ferrari SF90 Stradale', '15-ferrari-sf90-stradale', 'Taza de cerámica · 11 oz'],
-  ['Shop pavonado', 'sin-foto', ''],
+  ['Auburn Speedster 851 y Auto Union Typ C 1936', '16-auburn-auto-union', 'Shop pavonado'],
   ['Casacas de jean con logos bordados', 'sin-foto', ''],
   ['Overall de drill', 'sin-foto', ''],
 ] as const
 
 export const questions = [
   ['¿Cómo elijo mi talla?', 'Extiende un polo que te quede bien y compara sus medidas con la guía Regular Fit. Para Boxy Fit y Oversize, consúltanos por WhatsApp.'],
-  ['¿Cómo están estampados los polos?', 'Según el diseño usamos DTG, serigrafía, Discharge o DTF. Los diseños a pedido se imprimen directamente sobre la prenda con DTG.'],
+  ['¿Cómo están estampados los polos?', 'Según la colección usamos DTG, serigrafía, Discharge o DTF. Los diseños a pedido se imprimen directamente sobre la prenda con DTG.'],
   ['¿Cómo consulto precios y disponibilidad?', 'Elige un diseño e indica tu talla y color en la consulta. Te confirmaremos el precio y la disponibilidad por WhatsApp.'],
-  ['¿Puedo pedir un diseño de mi auto?', 'Sí. Cuéntanos la marca, el modelo y el año del vehículo. Puedes adjuntar una foto al abrir el chat de WhatsApp.'],
+  ['¿Puedo pedir un diseño especial?', 'Sí. Indícanos la marca, el modelo y el año del vehículo, además de cualquier característica que desees destacar. Por WhatsApp coordinaremos los avances, la personalización del diseño digital, el costo y el cronograma de producción.'],
 ] as const
 
 // Rutas permanentes independientes del filtro activo.
 export function productPath(product: Product) {
-  const slug = product.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+  const slug = product.slug ?? product.name.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
     .toLowerCase().replace(/[^a-z0-9]+/g, '-')
   return `/polos/${slug}/`
 }

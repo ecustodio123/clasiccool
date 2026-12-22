@@ -1,3 +1,46 @@
+@font-face {
+  font-family: Dosis;
+  src: url('/fonts/Dosis-ExtraLight.woff2') format('woff2');
+  font-weight: 200;
+  font-display: swap;
+}
+@font-face {
+  font-family: Dosis;
+  src: url('/fonts/Dosis-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-display: swap;
+}
+@font-face {
+  font-family: Dosis;
+  src: url('/fonts/Dosis-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: Dosis;
+  src: url('/fonts/Dosis-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: Dosis;
+  src: url('/fonts/Dosis-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Dosis;
+  src: url('/fonts/Dosis-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: Dosis;
+  src: url('/fonts/Dosis-ExtraBold.woff2') format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
 :root {
   --color-ink: #211e1b;
   --color-dark: #171717;
@@ -20,8 +63,8 @@
   --color-photo-mid: rgb(15 13 11 / 68%);
   --color-photo-light: rgb(15 13 11 / 12%);
   --color-overlay: rgb(15 13 11 / 76%);
-  --font-display: 'Oswald Variable', 'Arial Narrow', sans-serif;
-  --font-body: 'Barlow', Arial, sans-serif;
+  --font-display: 'Dosis', Arial, sans-serif;
+  --font-body: 'Dosis', Arial, sans-serif;
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;

@@ -9,7 +9,7 @@ const absolute = (path: string) => new URL(path, home).href
 const photo = (name: string) => absolute(image(name))
 const organization = {
   '@type': 'Organization', '@id': home + '#organization', name: brand, url: home,
-  logo: photo('logo-color'), telephone: '+51998269837',
+  logo: photo('classicool'), telephone: '+51998269837',
   address: { '@type': 'PostalAddress', addressLocality: 'Lima', addressCountry: 'PE' },
 }
 const website = {
@@ -21,7 +21,7 @@ export const paths = ['/', ...products.map(productPath)]
 export function render(path: string) {
   const page = products.find(item => productPath(item) === path)
   const url = absolute(path)
-  const title = page ? `Polo ${page.name} | ${brand} Perú` : 'Classicool Garage | Polos y souvenirs de autos clásicos en Perú'
+  const title = page ? `Polo ${page.name} | ${brand} Perú` : 'Classicool Garage'
   const description = page ? productDescription(page) :
     'Explora polos de autos clásicos, tazas de acero y cerámica y diseños a pedido en Lima, Perú. Elige tu talla y consulta precios por WhatsApp en Classicool Garage.'
   const cover = page?.photo ? photo(page.photo) : absolute('/images/classicool-garage.jpg')

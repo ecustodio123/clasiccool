@@ -11,6 +11,7 @@ const models: Record<string, string[]> = {
   '09-ferrari-250-gto-monza-sp1': ['Ferrari 250 GTO', 'Ferrari Monza SP1'],
   '10-porsche-356-speedster-911-competition': ['Porsche 356 Speedster', 'Porsche 911 Competition'],
   '11-mustang-shelby-gt350h-gt500': ['Mustang Shelby GT 350H', 'Mustang Shelby GT 500'],
+  '16-auburn-auto-union': ['Auburn Speedster 851', 'Auto Union Typ C 1936'],
   '14-porsche-singer': ['Porsche Singer DLS Turbo', 'Porsche Singer Octagon Commission'],
 }
 
